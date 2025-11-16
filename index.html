@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de Projet - Serre Bioclimatique Intelligente</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --accent-color: #ff9800;
+            --light-color: #f5f5f5;
+            --dark-color: #333;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Modal de connexion administrateur */
+        #adminLoginModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-header {
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .login-logo {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .login-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .login-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .login-error {
+            color: #f44336;
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* Barres d'utilisateur */
+        .user-bar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .user-info-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-status {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .admin-access-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .admin-access-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: none;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Styles pour les différents modes */
+        .admin-only {
+            display: block;
+        }
+
+        .student-mode .admin-only {
+            display: none !important;
+        }
+
+        .student-warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: bold;
+            box-shadow: var(--shadow);
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+        }
+
+        .btn-warning {
+            background-color: #ff9800;
+        }
+
+        .btn-info {
+            background-color: #2196F3;
+        }
+
+        .participants-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .participant {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .sin {
+            border-left-color: #2196F3;
+        }
+
+        .ee {
+            border-left-color: #FF5722;
+        }
+
+        .participant h4 {
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .task-info {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .task-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .status-not-started {
+            background-color: #f5f5f5;
+            color: #666;
+        }
+
+        .status-in-progress {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .evaluations {
+            margin-top: 20px;
+        }
+
+        .evaluation-item {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .file-upload {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-icon {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-name {
+            font-weight: bold;
+        }
+
+        .file-meta {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .student-files {
+            margin-top: 20px;
+        }
+
+        .student-section {
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .student-header {
+            background-color: var(--light-color);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .student-name {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .file-count {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .student-content {
+            padding: 15px;
+            display: none;
+        }
+
+        .student-content.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .progress-section {
+            margin-top: 30px;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary-color);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: var(--dark-color);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--dark-color);
+        }
+
+        .task-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .task-actions button {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .file-type-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 5px 10px;
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .nav-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--dark-color);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .nav-tab.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .participants-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .file-actions {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                text-align: left;
+                border-bottom: 1px solid #ddd;
+                border-left: 3px solid transparent;
+            }
+            
+            .nav-tab.active {
+                border-left: 3px solid var(--primary-color);
+                border-bottom: 1px solid #ddd;
+            }
+
+            .user-bar {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal de connexion administrateur -->
+    <div id="adminLoginModal">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">🔐</div>
+                <h2>Accès Enseignant</h2>
+                <p>Espace réservé aux enseignants</p>
+            </div>
+            
+            <input type="password" id="adminPassword" class="password-input" placeholder="Mot de passe administrateur" autocomplete="off">
+            <button class="login-btn" onclick="checkAdminPassword()">Se connecter</button>
+            
+            <div class="login-error" id="loginError">
+                ❌ Mot de passe incorrect
+            </div>
+
+            <div style="margin-top: 20px; color: #666; font-size: 0.9em;">
+                <p>Accès réservé à M. BLORFAN et M. WEIL</p>
+                <p>Projet Serre Bioclimatique - STI2D 2025</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContent">
+        <!-- Barre d'utilisateur -->
+        <div class="user-bar">
+            <div class="user-info-bar">
+                <span>👤</span>
+                <span>Mode Consultation - Élève</span>
+                <span class="user-status">Accès libre</span>
+            </div>
+            <button class="admin-access-btn" onclick="showAdminLogin()">👨‍🏫 Accès Enseignant</button>
+            <button class="logout-btn" onclick="logoutAdmin()">🚪 Déconnexion Admin</button>
+        </div>
+
+        <!-- Message d'alerte pour les élèves -->
+        <div class="student-warning">
+            ⚠️ <strong>Mode consultation uniquement</strong> - Vous êtes en mode élève. 
+            La modification des données nécessite une connexion enseignant.
+        </div>
+
+        <header>
+            <h1>Serre Bioclimatique Intelligente</h1>
+            <p class="subtitle">Application de Gestion de Projet - SIN & EE</p>
+            <p class="subtitle">Période: 19 novembre - 10 décembre 2025</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="gestion">Gestion de Projet</button>
+            <button class="nav-tab" data-tab="fichiers">Espace Fichiers</button>
+            <button class="nav-tab" data-tab="documentation">Documentation</button>
+        </div>
+
+        <!-- Onglet Gestion de Projet -->
+        <div id="gestion" class="tab-content active">
+            <div class="dashboard">
+                <div class="card admin-only">
+                    <h3>📋 Attribution des Tâches</h3>
+                    <div class="form-group">
+                        <label for="studentSelect">Sélectionner un élève:</label>
+                        <select id="studentSelect">
+                            <option value="">-- Choisir un élève --</option>
+                            <optgroup label="Élèves SIN">
+                                <option value="BAUER Kylian">BAUER Kylian</option>
+                                <option value="EBEL Kévin">EBEL Kévin</option>
+                                <option value="MUNDSCHA Yaniss">MUNDSCHA Yaniss</option>
+                                <option value="NGAN Jonathan">NGAN Jonathan</option>
+                                <option value="NIEDERST Edouard">NIEDERST Edouard</option>
+                                <option value="OBERLE Baptiste">OBERLE Baptiste</option>
+                            </optgroup>
+                            <optgroup label="Élèves EE">
+                                <option value="ARBOGAST Nathan">ARBOGAST Nathan</option>
+                                <option value="EHRETSMANN Martin">EHRETSMANN Martin</option>
+                                <option value="FISCHER Louis">FISCHER Louis</option>
+                                <option value="PIERRE Augustin">PIERRE Augustin</option>
+                                <option value="SCHWETTERLÉ Léopold">SCHWETTERLÉ Léopold</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskSelect">Sélectionner une tâche:</label>
+                        <select id="taskSelect">
+                            <option value="">-- Choisir une tâche --</option>
+                            <optgroup label="Tâches SIN">
+                                <option value="Développement IHM">Développement IHM</option>
+                                <option value="Programmation automate">Programmation automate</option>
+                                <option value="Gestion des communications">Gestion des communications</option>
+                                <option value="Base de données">Base de données</option>
+                                <option value="Acquisition de données">Acquisition de données</option>
+                                <option value="Tests logiciels">Tests logiciels</option>
+                                <option value="Supervision système">Supervision système</option>
+                                <option value="Sécurité informatique">Sécurité informatique</option>
+                            </optgroup>
+                            <optgroup label="Tâches EE">
+                                <option value="Installation panneaux solaires">Installation panneaux solaires</option>
+                                <option value="Gestion des batteries">Gestion des batteries</option>
+                                <option value="Câblage électrique">Câblage électrique</option>
+                                <option value="Installation actionneurs">Installation actionneurs</option>
+                                <option value="Tests de sécurité électrique">Tests de sécurité électrique</option>
+                                <option value="Optimisation énergétique">Optimisation énergétique</option>
+                                <option value="Maintenance système">Maintenance système</option>
+                                <option value="Contrôle qualité">Contrôle qualité</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskStatus">Statut de la tâche:</label>
+                        <select id="taskStatus">
+                            <option value="not-started">Non commencé</option>
+                            <option value="in-progress">En cours</option>
+                            <option value="completed">Terminé</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskDescription">Description détaillée:</label>
+                        <textarea id="taskDescription" rows="3" placeholder="Description de la tâche..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskDeadline">Date limite:</label>
+                        <input type="date" id="taskDeadline">
+                    </div>
+                    
+                    <button class="btn" id="assignTask">Attribuer la tâche</button>
+                    <button class="btn btn-warning" id="clearTasks">Effacer toutes les tâches</button>
+                </div>
+
+                <div class="card admin-only">
+                    <h3>📊 Évaluation Hebdomadaire</h3>
+                    <div class="form-group">
+                        <label for="evaluationDate">Date d'évaluation:</label>
+                        <input type="date" id="evaluationDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="teacherSelect">Enseignant évaluateur:</label>
+                        <select id="teacherSelect">
+                            <option value="M. BLORFAN">M. BLORFAN (SIN)</option>
+                            <option value="M. WEIL">M. WEIL (EE)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="evaluationStudent">Élève évalué:</label>
+                        <select id="evaluationStudent">
+                            <option value="">-- Choisir un élève --</option>
+                            <optgroup label="Élèves SIN">
+                                <option value="BAUER Kylian">BAUER Kylian</option>
+                                <option value="EBEL Kévin">EBEL Kévin</option>
+                                <option value="MUNDSCHA Yaniss">MUNDSCHA Yaniss</option>
+                                <option value="NGAN Jonathan">NGAN Jonathan</option>
+                                <option value="NIEDERST Edouard">NIEDERST Edouard</option>
+                                <option value="OBERLE Baptiste">OBERLE Baptiste</option>
+                            </optgroup>
+                            <optgroup label="Élèves EE">
+                                <option value="ARBOGAST Nathan">ARBOGAST Nathan</option>
+                                <option value="EHRETSMANN Martin">EHRETSMANN Martin</option>
+                                <option value="FISCHER Louis">FISCHER Louis</option>
+                                <option value="PIERRE Augustin">PIERRE Augustin</option>
+                                <option value="SCHWETTERLÉ Léopold">SCHWETTERLÉ Léopold</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="evaluationNotes">Notes d'évaluation:</label>
+                        <textarea id="evaluationNotes" rows="4" placeholder="Notes sur l'avancement, points forts, points à améliorer..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="evaluationGrade">Note sur 20:</label>
+                        <input type="number" id="evaluationGrade" min="0" max="20" step="0.5">
+                    </div>
+                    
+                    <button class="btn" id="saveEvaluation">Enregistrer l'évaluation</button>
+                    
+                    <div class="evaluations" id="evaluationsList">
+                        <!-- Les évaluations seront affichées ici -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📈 Statistiques du Projet</h3>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalTasks">0</div>
+                        <div class="stat-label">Tâches totales</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completedTasks">0</div>
+                        <div class="stat-label">Tâches terminées</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="inProgressTasks">0</div>
+                        <div class="stat-label">Tâches en cours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalEvaluations">0</div>
+                        <div class="stat-label">Évaluations</div>
+                    </div>
+                </div>
+                
+                <div class="progress-section">
+                    <h4>Progression globale du projet</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="projectProgress" style="width: 0%"></div>
+                    </div>
+                    <p id="progressText">Progression globale: 0%</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>👥 Participants et Tâches Attribuées</h3>
+                <div class="participants-list" id="participantsList">
+                    <!-- Les participants avec leurs tâches seront affichés ici -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet Espace Fichiers -->
+        <div id="fichiers" class="tab-content">
+            <div class="card">
+                <h3>📊 Statistiques des Fichiers</h3>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalFiles">0</div>
+                        <div class="stat-label">Fichiers totaux</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalStudentsFiles">0</div>
+                        <div class="stat-label">Élèves avec fichiers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalSize">0 MB</div>
+                        <div class="stat-label">Espace utilisé</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="recentFiles">0</div>
+                        <div class="stat-label">Fichiers récents (7j)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card admin-only">
+                <h3>📁 Téléverser un Fichier</h3>
+                <div class="form-group">
+                    <label for="fileStudent">Sélectionner un élève:</label>
+                    <select id="fileStudent">
+                        <option value="">-- Choisir un élève --</option>
+                        <optgroup label="Élèves SIN">
+                            <option value="BAUER Kylian">BAUER Kylian</option>
+                            <option value="EBEL Kévin">EBEL Kévin</option>
+                            <option value="MUNDSCHA Yaniss">MUNDSCHA Yaniss</option>
+                            <option value="NGAN Jonathan">NGAN Jonathan</option>
+                            <option value="NIEDERST Edouard">NIEDERST Edouard</option>
+                            <option value="OBERLE Baptiste">OBERLE Baptiste</option>
+                        </optgroup>
+                        <optgroup label="Élèves EE">
+                            <option value="ARBOGAST Nathan">ARBOGAST Nathan</option>
+                            <option value="EHRETSMANN Martin">EHRETSMANN Martin</option>
+                            <option value="FISCHER Louis">FISCHER Louis</option>
+                            <option value="PIERRE Augustin">PIERRE Augustin</option>
+                            <option value="SCHWETTERLÉ Léopold">SCHWETTERLÉ Léopold</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <div class="file-upload">
+                    <label for="fileUpload">Sélectionner un fichier:</label>
+                    <input type="file" id="fileUpload" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip,.rar,.txt,.xlsx,.pptx">
+                    <div class="form-group">
+                        <label for="fileDescription">Description du fichier:</label>
+                        <input type="text" id="fileDescription" placeholder="Description du fichier...">
+                    </div>
+                    <div class="form-group">
+                        <label for="fileCategory">Catégorie:</label>
+                        <select id="fileCategory">
+                            <option value="document">Document</option>
+                            <option value="code">Code</option>
+                            <option value="presentation">Présentation</option>
+                            <option value="image">Image</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+                    <button class="btn" id="uploadFile">Téléverser le fichier</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔍 Recherche et Filtres</h3>
+                <div class="search-bar">
+                    <input type="text" id="fileSearch" placeholder="Rechercher un fichier par nom ou description...">
+                </div>
+                
+                <div class="file-type-filter">
+                    <button class="filter-btn active" data-type="all">Tous</button>
+                    <button class="filter-btn" data-type="document">Documents</button>
+                    <button class="filter-btn" data-type="code">Code</button>
+                    <button class="filter-btn" data-type="presentation">Présentations</button>
+                    <button class="filter-btn" data-type="image">Images</button>
+                    <button class="filter-btn" data-type="autre">Autres</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📂 Fichiers par Élève</h3>
+                <div class="student-files" id="studentFiles">
+                    <!-- Les fichiers organisés par élève seront affichés ici -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet Documentation -->
+        <div id="documentation" class="tab-content">
+            <div class="card">
+                <h3>📋 Documentation du Projet</h3>
+                <div class="form-group">
+                    <h4>Contexte et Objectifs</h4>
+                    <p><strong>Contexte :</strong> Développement d'une serre agricole intelligente capable de s'autogérer énergétiquement et de maintenir un environnement optimal pour la croissance des plantes.</p>
+                    
+                    <h4>Objectifs Principaux</h4>
+                    <ul>
+                        <li>✅ Autonomie énergétique via panneaux solaires</li>
+                        <li>✅ Régulation climatique automatique</li>
+                        <li>✅ Gestion optimisée des ressources</li>
+                        <li>✅ Supervision temps réel</li>
+                        <li>✅ Production agricole respectueuse de l'environnement</li>
+                    </ul>
+
+                    <h4>Contraintes Techniques</h4>
+                    <table style="width: 100%; border-collapse: collapse; margin: 10px 0;">
+                        <tr><th style="padding: 8px; border: 1px solid #ddd; background-color: #f5f5f5;">Paramètre</th><th style="padding: 8px; border: 1px solid #ddd; background-color: #f5f5f5;">Valeur</th><th style="padding: 8px; border: 1px solid #ddd; background-color: #f5f5f5;">Précision</th></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">Température</td><td style="padding: 8px; border: 1px solid #ddd;">18°C - 28°C</td><td style="padding: 8px; border: 1px solid #ddd;">±2°C</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">Humidité relative</td><td style="padding: 8px; border: 1px solid #ddd;">50% - 80%</td><td style="padding: 8px; border: 1px solid #ddd;">±5%</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">Luminosité</td><td style="padding: 8px; border: 1px solid #ddd;">10 000 - 50 000 lux</td><td style="padding: 8px; border: 1px solid #ddd;">±5%</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">CO₂</td><td style="padding: 8px; border: 1px solid #ddd;">400 - 1200 ppm</td><td style="padding: 8px; border: 1px solid #ddd;">±50 ppm</td></tr>
+                        <tr><td style="padding: 8px; border: 1px solid #ddd;">Autonomie</td><td style="padding: 8px; border: 1px solid #ddd;">24 heures minimum</td><td style="padding: 8px; border: 1px solid #ddd;">-</td></tr>
+                    </table>
+
+                    <h4>Planning Détaillé</h4>
+                    <p><strong>Semaine 1 : Conception (19-25 novembre)</strong></p>
+                    <ul>
+                        <li>J1 (19/11) : Briefing projet, Analyse cahier des charges, Constitution équipes</li>
+                        <li>J2 (20/11) : Spécifications détaillées, Diagrammes de contexte, Planning détaillé</li>
+                        <li>J3-7 (21-25/11) : Conception architecture, Liste matériel complète, Schémas préliminaires</li>
+                    </ul>
+
+                    <p><strong>Semaine 2 : Développement (26 nov - 2 déc)</strong></p>
+                    <ul>
+                        <li>J1-3 (26-28/11) : Programmation noyau, Interface utilisateur, Communication capteurs</li>
+                        <li>J4-7 (29/11-2/12) : Tests unitaires, Intégration données, Développement IHM</li>
+                    </ul>
+
+                    <p><strong>Semaine 3 : Intégration (3-10 décembre)</strong></p>
+                    <ul>
+                        <li>3-5/12 : Assemblage final et intégration</li>
+                        <li>6-7/12 : Tests fonctionnels complets</li>
+                        <li>8-9/12 : Finalisation documentation</li>
+                        <li>10/12 : Présentation finale</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Application de Gestion de Projet - Serre Bioclimatique Intelligente</p>
+            <p>Enseignants: M. BLORFAN (SIN) et M. WEIL (EE) | Période: 19 novembre - 10 décembre 2025</p>
+        </footer>
+    </div>
+
+    <!-- Modal pour modifier une tâche -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Modifier la tâche</h3>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="editTaskName">Nom de la tâche:</label>
+                <input type="text" id="editTaskName">
+            </div>
+            <div class="form-group">
+                <label for="editTaskStatus">Statut:</label>
+                <select id="editTaskStatus">
+                    <option value="not-started">Non commencé</option>
+                    <option value="in-progress">En cours</option>
+                    <option value="completed">Terminé</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editTaskDescription">Description:</label>
+                <textarea id="editTaskDescription" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="editTaskDeadline">Date limite:</label>
+                <input type="date" id="editTaskDeadline">
+            </div>
+            <button class="btn admin-only" id="saveTaskChanges">Enregistrer les modifications</button>
+            <button class="btn btn-danger admin-only" id="deleteTask">Supprimer la tâche</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration administrateur
+        const ADMIN_PASSWORD = "STI2D2025";
+        let isAdminLoggedIn = false;
+        let loginAttempts = 0;
+        const MAX_LOGIN_ATTEMPTS = 3;
+
+        // Afficher la modal de connexion admin
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').style.display = 'flex';
+            document.getElementById('adminPassword').focus();
+        }
+
+        // Gestion de la connexion administrateur
+        function checkAdminPassword() {
+            const passwordInput = document.getElementById('adminPassword');
+            const errorElement = document.getElementById('loginError');
+            const password = passwordInput.value;
+
+            if (password === ADMIN_PASSWORD) {
+                // Connexion réussie
+                isAdminLoggedIn = true;
+                loginAttempts = 0;
+                document.getElementById('adminLoginModal').style.display = 'none';
+                document.querySelector('.admin-access-btn').style.display = 'none';
+                document.querySelector('.logout-btn').style.display = 'block';
+                document.querySelector('.student-warning').style.display = 'none';
+                document.body.classList.remove('student-mode');
+                errorElement.style.display = 'none';
+                
+                // Mettre à jour la barre d'utilisateur
+                document.querySelector('.user-info-bar').innerHTML = `
+                    <span>👨‍🏫</span>
+                    <span>Mode Administration - Enseignant</span>
+                    <span class="user-status">Accès complet</span>
+                `;
+                
+                // Journal de connexion
+                console.log('👨‍🏫 Administrateur connecté - ' + new Date().toLocaleString('fr-FR'));
+            } else {
+                // Échec de connexion
+                loginAttempts++;
+                errorElement.style.display = 'block';
+                passwordInput.value = '';
+                
+                if (loginAttempts >= MAX_LOGIN_ATTEMPTS) {
+                    errorElement.textContent = '❌ Trop de tentatives échouées. Veuillez réessayer plus tard.';
+                    document.querySelector('.login-btn').disabled = true;
+                    setTimeout(() => {
+                        document.querySelector('.login-btn').disabled = false;
+                        errorElement.textContent = '❌ Mot de passe incorrect';
+                        loginAttempts = 0;
+                    }, 30000); // 30 secondes de blocage
+                }
+            }
+        }
+
+        // Déconnexion administrateur
+        function logoutAdmin() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter du mode enseignant ?')) {
+                isAdminLoggedIn = false;
+                document.querySelector('.admin-access-btn').style.display = 'block';
+                document.querySelector('.logout-btn').style.display = 'none';
+                document.querySelector('.student-warning').style.display = 'block';
+                document.body.classList.add('student-mode');
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('loginError').style.display = 'none';
+                
+                // Mettre à jour la barre d'utilisateur
+                document.querySelector('.user-info-bar').innerHTML = `
+                    <span>👤</span>
+                    <span>Mode Consultation - Élève</span>
+                    <span class="user-status">Accès libre</span>
+                `;
+                
+                console.log('👨‍🏫 Administrateur déconnecté - ' + new Date().toLocaleString('fr-FR'));
+            }
+        }
+
+        // Permettre la connexion avec la touche Entrée
+        document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAdminPassword();
+            }
+        });
+
+        // Fermer la modal en cliquant en dehors
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('adminLoginModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('loginError').style.display = 'none';
+            }
+        });
+
+        // Vérifier l'autorisation administrateur avant toute modification
+        function requireAdmin() {
+            if (!isAdminLoggedIn) {
+                alert('🔐 Action réservée aux enseignants. Veuillez vous connecter en tant qu\'administrateur.');
+                showAdminLogin();
+                return false;
+            }
+            return true;
+        }
+
+        // Données initiales
+        let students = [
+            { name: "BAUER Kylian", specialization: "SIN", tasks: [] },
+            { name: "EBEL Kévin", specialization: "SIN", tasks: [] },
+            { name: "MUNDSCHA Yaniss", specialization: "SIN", tasks: [] },
+            { name: "NGAN Jonathan", specialization: "SIN", tasks: [] },
+            { name: "NIEDERST Edouard", specialization: "SIN", tasks: [] },
+            { name: "OBERLE Baptiste", specialization: "SIN", tasks: [] },
+            { name: "ARBOGAST Nathan", specialization: "EE", tasks: [] },
+            { name: "EHRETSMANN Martin", specialization: "EE", tasks: [] },
+            { name: "FISCHER Louis", specialization: "EE", tasks: [] },
+            { name: "PIERRE Augustin", specialization: "EE", tasks: [] },
+            { name: "SCHWETTERLÉ Léopold", specialization: "EE", tasks: [] }
+        ];
+
+        let evaluations = [];
+        let files = [];
+        let currentEditingTask = { studentIndex: -1, taskIndex: -1 };
+
+        // Charger les données depuis le localStorage
+        function loadData() {
+            const savedStudents = localStorage.getItem('projectStudents');
+            const savedEvaluations = localStorage.getItem('projectEvaluations');
+            const savedFiles = localStorage.getItem('studentFiles');
+
+            if (savedStudents) {
+                students = JSON.parse(savedStudents);
+            }
+
+            if (savedEvaluations) {
+                evaluations = JSON.parse(savedEvaluations);
+            }
+
+            if (savedFiles) {
+                files = JSON.parse(savedFiles);
+            }
+
+            updateUI();
+        }
+
+        // Sauvegarder les données dans le localStorage
+        function saveData() {
+            if (!requireAdmin()) return;
+            
+            localStorage.setItem('projectStudents', JSON.stringify(students));
+            localStorage.setItem('projectEvaluations', JSON.stringify(evaluations));
+            localStorage.setItem('studentFiles', JSON.stringify(files));
+        }
+
+        // Mettre à jour l'interface utilisateur
+        function updateUI() {
+            updateParticipantsList();
+            updateEvaluationsList();
+            updateStudentFiles();
+            updateProjectProgress();
+            updateStats();
+            updateFileStats();
+        }
+
+        // Mettre à jour la liste des participants
+        function updateParticipantsList() {
+            const participantsList = document.getElementById('participantsList');
+            participantsList.innerHTML = '';
+
+            students.forEach((student, studentIndex) => {
+                const participantDiv = document.createElement('div');
+                participantDiv.className = `participant ${student.specialization.toLowerCase()}`;
+                
+                let tasksHTML = '';
+                if (student.tasks.length > 0) {
+                    student.tasks.forEach((task, taskIndex) => {
+                        const statusClass = `task-status status-${task.status}`;
+                        const deadlineText = task.deadline ? `Échéance: ${task.deadline}` : '';
+                        
+                        let actionsHTML = '';
+                        if (isAdminLoggedIn) {
+                            actionsHTML = `
+                                <div class="task-actions">
+                                    <button class="btn btn-info" onclick="editTask(${studentIndex}, ${taskIndex})">Modifier</button>
+                                    <button class="btn btn-danger" onclick="deleteTask(${studentIndex}, ${taskIndex})">Supprimer</button>
+                                </div>
+                            `;
+                        }
+                        
+                        tasksHTML += `
+                            <div class="task-info">
+                                <strong>${task.name}</strong>
+                                <div>${task.description || ''}</div>
+                                <div class="${statusClass}">${getStatusText(task.status)}</div>
+                                <div class="deadline">${deadlineText}</div>
+                                ${actionsHTML}
+                            </div>
+                        `;
+                    });
+                } else {
+                    tasksHTML = '<p>Aucune tâche attribuée</p>';
+                }
+                
+                participantDiv.innerHTML = `
+                    <h4>${student.name} (${student.specialization})</h4>
+                    ${tasksHTML}
+                `;
+                
+                participantsList.appendChild(participantDiv);
+            });
+        }
+
+        // Mettre à jour la liste des évaluations
+        function updateEvaluationsList() {
+            const evaluationsList = document.getElementById('evaluationsList');
+            evaluationsList.innerHTML = '';
+
+            if (evaluations.length === 0) {
+                evaluationsList.innerHTML = '<p>Aucune évaluation enregistrée</p>';
+                return;
+            }
+
+            evaluations.forEach((evaluation, index) => {
+                let deleteButton = '';
+                if (isAdminLoggedIn) {
+                    deleteButton = `<button class="btn btn-danger" onclick="deleteEvaluation(${index})">Supprimer</button>`;
+                }
+                
+                const evaluationDiv = document.createElement('div');
+                evaluationDiv.className = 'evaluation-item';
+                
+                evaluationDiv.innerHTML = `
+                    <h4>Évaluation de ${evaluation.student} par ${evaluation.teacher}</h4>
+                    <p><strong>Date:</strong> ${evaluation.date}</p>
+                    <p><strong>Note:</strong> ${evaluation.grade}/20</p>
+                    <p><strong>Notes:</strong> ${evaluation.notes}</p>
+                    ${deleteButton}
+                `;
+                
+                evaluationsList.appendChild(evaluationDiv);
+            });
+        }
+
+        // Mettre à jour la liste des fichiers par élève
+        function updateStudentFiles() {
+            const studentFilesContainer = document.getElementById('studentFiles');
+            studentFilesContainer.innerHTML = '';
+
+            // Grouper les fichiers par élève
+            const filesByStudent = {};
+            students.forEach(student => {
+                filesByStudent[student.name] = files.filter(file => file.student === student.name);
+            });
+
+            // Afficher chaque élève avec ses fichiers
+            students.forEach(student => {
+                const studentFiles = filesByStudent[student.name];
+                
+                const studentSection = document.createElement('div');
+                studentSection.className = 'student-section';
+                
+                const studentHeader = document.createElement('div');
+                studentHeader.className = 'student-header';
+                studentHeader.innerHTML = `
+                    <div class="student-name">${student.name} (${student.specialization})</div>
+                    <div class="file-count">${studentFiles.length} fichier(s)</div>
+                `;
+                
+                const studentContent = document.createElement('div');
+                studentContent.className = 'student-content';
+                
+                if (studentFiles.length > 0) {
+                    studentFiles.forEach((file, index) => {
+                        const fileItem = createFileItem(file, index);
+                        studentContent.appendChild(fileItem);
+                    });
+                } else {
+                    studentContent.innerHTML = '<div class="empty-state">Aucun fichier déposé</div>';
+                }
+                
+                studentSection.appendChild(studentHeader);
+                studentSection.appendChild(studentContent);
+                studentFilesContainer.appendChild(studentSection);
+                
+                // Ajouter l'événement pour ouvrir/fermer la section
+                studentHeader.addEventListener('click', () => {
+                    studentContent.classList.toggle('active');
+                });
+            });
+        }
+
+        // Créer un élément de fichier
+        function createFileItem(file, index) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.dataset.category = file.category;
+            
+            const fileIcon = getFileIcon(file.type);
+            const fileSize = formatFileSize(file.size);
+            const uploadDate = new Date(file.uploadDate).toLocaleDateString('fr-FR');
+            
+            let actionsHTML = '';
+            if (isAdminLoggedIn) {
+                actionsHTML = `
+                    <button class="btn btn-warning" onclick="renameFile(${index})">Renommer</button>
+                    <button class="btn btn-danger" onclick="deleteFile(${index})">Supprimer</button>
+                `;
+            }
+            
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-icon">${fileIcon}</div>
+                    <div class="file-details">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-meta">
+                            ${fileSize} • ${uploadDate} • ${file.category} • ${file.description || 'Sans description'}
+                        </div>
+                    </div>
+                </div>
+                <div class="file-actions">
+                    <button class="btn btn-info" onclick="downloadFile(${index})">Télécharger</button>
+                    ${actionsHTML}
+                </div>
+            `;
+            
+            return fileItem;
+        }
+
+        // Obtenir l'icône appropriée pour le type de fichier
+        function getFileIcon(fileType) {
+            const icons = {
+                'pdf': '📄',
+                'doc': '📝',
+                'docx': '📝',
+                'jpg': '🖼️',
+                'jpeg': '🖼️',
+                'png': '🖼️',
+                'zip': '📦',
+                'rar': '📦',
+                'txt': '📄',
+                'xlsx': '📊',
+                'pptx': '📽️'
+            };
+            
+            // Déterminer le type basé sur l'extension
+            const extension = fileType.split('/').pop();
+            return icons[extension] || '📁';
+        }
+
+        // Formater la taille du fichier
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Mettre à jour la progression du projet
+        function updateProjectProgress() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+
+            students.forEach(student => {
+                student.tasks.forEach(task => {
+                    totalTasks++;
+                    if (task.status === 'completed') {
+                        completedTasks++;
+                    }
+                });
+            });
+
+            const progressPercentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            
+            const progressBar = document.getElementById('projectProgress');
+            const progressText = document.getElementById('progressText');
+            
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Progression globale: ${progressPercentage}% (${completedTasks}/${totalTasks} tâches terminées)`;
+        }
+
+        // Mettre à jour les statistiques du projet
+        function updateStats() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+            let inProgressTasks = 0;
+
+            students.forEach(student => {
+                student.tasks.forEach(task => {
+                    totalTasks++;
+                    if (task.status === 'completed') {
+                        completedTasks++;
+                    } else if (task.status === 'in-progress') {
+                        inProgressTasks++;
+                    }
+                });
+            });
+
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+            document.getElementById('inProgressTasks').textContent = inProgressTasks;
+            document.getElementById('totalEvaluations').textContent = evaluations.length;
+        }
+
+        // Mettre à jour les statistiques des fichiers
+        function updateFileStats() {
+            const totalFiles = files.length;
+            const totalStudents = new Set(files.map(file => file.student)).size;
+            const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+            
+            // Compter les fichiers récents (7 derniers jours)
+            const oneWeekAgo = new Date();
+            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            const recentFiles = files.filter(file => new Date(file.uploadDate) > oneWeekAgo).length;
+            
+            document.getElementById('totalFiles').textContent = totalFiles;
+            document.getElementById('totalStudentsFiles').textContent = totalStudents;
+            document.getElementById('totalSize').textContent = formatFileSize(totalSize);
+            document.getElementById('recentFiles').textContent = recentFiles;
+        }
+
+        // Obtenir le texte du statut
+        function getStatusText(status) {
+            switch(status) {
+                case 'not-started': return 'Non commencé';
+                case 'in-progress': return 'En cours';
+                case 'completed': return 'Terminé';
+                default: return 'Inconnu';
+            }
+        }
+
+        // Attribuer une tâche à un élève
+        function assignTask() {
+            if (!requireAdmin()) return;
+            
+            const studentSelect = document.getElementById('studentSelect');
+            const taskSelect = document.getElementById('taskSelect');
+            const taskStatus = document.getElementById('taskStatus');
+            const taskDescription = document.getElementById('taskDescription');
+            const taskDeadline = document.getElementById('taskDeadline');
+            
+            const studentName = studentSelect.value;
+            const taskName = taskSelect.value;
+            const status = taskStatus.value;
+            const description = taskDescription.value;
+            const deadline = taskDeadline.value;
+            
+            if (!studentName || !taskName) {
+                alert('Veuillez sélectionner un élève et une tâche');
+                return;
+            }
+            
+            const student = students.find(s => s.name === studentName);
+            if (student) {
+                // Vérifier si la tâche existe déjà
+                const existingTaskIndex = student.tasks.findIndex(t => t.name === taskName);
+                
+                if (existingTaskIndex !== -1) {
+                    // Mettre à jour la tâche existante
+                    student.tasks[existingTaskIndex].status = status;
+                    student.tasks[existingTaskIndex].description = description;
+                    student.tasks[existingTaskIndex].deadline = deadline;
+                } else {
+                    // Ajouter une nouvelle tâche
+                    student.tasks.push({
+                        name: taskName,
+                        status: status,
+                        description: description,
+                        deadline: deadline
+                    });
+                }
+                
+                saveData();
+                updateUI();
+                
+                // Réinitialiser les sélecteurs
+                studentSelect.value = '';
+                taskSelect.value = '';
+                taskStatus.value = 'not-started';
+                taskDescription.value = '';
+                taskDeadline.value = '';
+            }
+        }
+
+        // Modifier une tâche
+        function editTask(studentIndex, taskIndex) {
+            if (!requireAdmin()) return;
+            
+            const student = students[studentIndex];
+            const task = student.tasks[taskIndex];
+            
+            currentEditingTask = { studentIndex, taskIndex };
+            
+            document.getElementById('editTaskName').value = task.name;
+            document.getElementById('editTaskStatus').value = task.status;
+            document.getElementById('editTaskDescription').value = task.description || '';
+            document.getElementById('editTaskDeadline').value = task.deadline || '';
+            
+            document.getElementById('taskModal').style.display = 'flex';
+        }
+
+        // Sauvegarder les modifications d'une tâche
+        function saveTaskChanges() {
+            if (!requireAdmin()) return;
+            
+            const studentIndex = currentEditingTask.studentIndex;
+            const taskIndex = currentEditingTask.taskIndex;
+            
+            if (studentIndex === -1 || taskIndex === -1) return;
+            
+            const student = students[studentIndex];
+            const task = student.tasks[taskIndex];
+            
+            task.name = document.getElementById('editTaskName').value;
+            task.status = document.getElementById('editTaskStatus').value;
+            task.description = document.getElementById('editTaskDescription').value;
+            task.deadline = document.getElementById('editTaskDeadline').value;
+            
+            saveData();
+            updateUI();
+            closeModal();
+        }
+
+        // Supprimer une tâche
+        function deleteTask(studentIndex, taskIndex) {
+            if (!requireAdmin()) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
+                students[studentIndex].tasks.splice(taskIndex, 1);
+                saveData();
+                updateUI();
+            }
+        }
+
+        // Effacer toutes les tâches
+        function clearTasks() {
+            if (!requireAdmin()) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir effacer toutes les tâches attribuées ?')) {
+                students.forEach(student => {
+                    student.tasks = [];
+                });
+                
+                saveData();
+                updateUI();
+            }
+        }
+
+        // Sauvegarder une évaluation
+        function saveEvaluation() {
+            if (!requireAdmin()) return;
+            
+            const evaluationDate = document.getElementById('evaluationDate');
+            const teacherSelect = document.getElementById('teacherSelect');
+            const evaluationStudent = document.getElementById('evaluationStudent');
+            const evaluationNotes = document.getElementById('evaluationNotes');
+            const evaluationGrade = document.getElementById('evaluationGrade');
+            
+            const date = evaluationDate.value;
+            const teacher = teacherSelect.value;
+            const student = evaluationStudent.value;
+            const notes = evaluationNotes.value;
+            const grade = evaluationGrade.value;
+            
+            if (!date || !student || !notes || !grade) {
+                alert('Veuillez remplir tous les champs de l\'évaluation');
+                return;
+            }
+            
+            evaluations.push({
+                date: date,
+                teacher: teacher,
+                student: student,
+                notes: notes,
+                grade: grade
+            });
+            
+            saveData();
+            updateUI();
+            
+            // Réinitialiser le formulaire
+            evaluationDate.value = '';
+            evaluationStudent.value = '';
+            evaluationNotes.value = '';
+            evaluationGrade.value = '';
+        }
+
+        // Supprimer une évaluation
+        function deleteEvaluation(index) {
+            if (!requireAdmin()) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette évaluation ?')) {
+                evaluations.splice(index, 1);
+                saveData();
+                updateUI();
+            }
+        }
+
+        // Téléverser un fichier
+        function uploadFile() {
+            if (!requireAdmin()) return;
+            
+            const fileStudent = document.getElementById('fileStudent');
+            const fileUpload = document.getElementById('fileUpload');
+            const fileDescription = document.getElementById('fileDescription');
+            const fileCategory = document.getElementById('fileCategory');
+            
+            const student = fileStudent.value;
+            const file = fileUpload.files[0];
+            const description = fileDescription.value;
+            const category = fileCategory.value;
+            
+            if (!student || !file) {
+                alert('Veuillez sélectionner un élève et un fichier');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newFile = {
+                    name: file.name,
+                    student: student,
+                    description: description,
+                    category: category,
+                    type: file.type,
+                    size: file.size,
+                    uploadDate: new Date().toISOString(),
+                    data: e.target.result
+                };
+                
+                files.push(newFile);
+                saveData();
+                updateUI();
+                
+                // Réinitialiser le formulaire
+                fileStudent.value = '';
+                fileUpload.value = '';
+                fileDescription.value = '';
+                fileCategory.value = 'document';
+                
+                alert('Fichier téléversé avec succès!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Télécharger un fichier
+        function downloadFile(index) {
+            const file = files[index];
+            const link = document.createElement('a');
+            link.href = file.data;
+            link.download = file.name;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Renommer un fichier
+        function renameFile(index) {
+            if (!requireAdmin()) return;
+            
+            const file = files[index];
+            const newName = prompt('Nouveau nom pour le fichier:', file.name);
+            
+            if (newName && newName.trim() !== '') {
+                files[index].name = newName.trim();
+                saveData();
+                updateUI();
+                alert('Fichier renommé avec succès!');
+            }
+        }
+
+        // Supprimer un fichier
+        function deleteFile(index) {
+            if (!requireAdmin()) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce fichier ?')) {
+                files.splice(index, 1);
+                saveData();
+                updateUI();
+                alert('Fichier supprimé avec succès!');
+            }
+        }
+
+        // Fermer la modal
+        function closeModal() {
+            document.getElementById('taskModal').style.display = 'none';
+            currentEditingTask = { studentIndex: -1, taskIndex: -1 };
+        }
+
+        // Filtrer les fichiers par type
+        function setupFilters() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const fileSearch = document.getElementById('fileSearch');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Retirer la classe active de tous les boutons
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Ajouter la classe active au bouton cliqué
+                    button.classList.add('active');
+                    
+                    // Appliquer le filtre
+                    applyFilters();
+                });
+            });
+            
+            fileSearch.addEventListener('input', applyFilters);
+        }
+
+        // Appliquer les filtres
+        function applyFilters() {
+            const activeFilter = document.querySelector('.filter-btn.active').dataset.type;
+            const searchTerm = document.getElementById('fileSearch').value.toLowerCase();
+            
+            const studentSections = document.querySelectorAll('.student-section');
+            
+            studentSections.forEach(section => {
+                const studentContent = section.querySelector('.student-content');
+                const fileItems = studentContent.querySelectorAll('.file-item');
+                let hasVisibleFiles = false;
+                
+                fileItems.forEach(item => {
+                    const fileName = item.querySelector('.file-name').textContent.toLowerCase();
+                    const fileDescription = item.querySelector('.file-meta').textContent.toLowerCase();
+                    const fileCategory = item.dataset.category;
+                    
+                    const matchesSearch = fileName.includes(searchTerm) || fileDescription.includes(searchTerm);
+                    const matchesFilter = activeFilter === 'all' || fileCategory === activeFilter;
+                    
+                    if (matchesSearch && matchesFilter) {
+                        item.style.display = 'flex';
+                        hasVisibleFiles = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                // Afficher ou masquer la section en fonction des résultats
+                const emptyState = studentContent.querySelector('.empty-state');
+                if (hasVisibleFiles) {
+                    if (emptyState) emptyState.style.display = 'none';
+                } else {
+                    if (emptyState) {
+                        emptyState.style.display = 'block';
+                        emptyState.textContent = 'Aucun fichier ne correspond aux critères';
+                    }
+                }
+            });
+        }
+
+        // Navigation par onglets
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.nav-tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Retirer la classe active de tous les onglets
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // Ajouter la classe active à l'onglet cliqué
+                    tab.classList.add('active');
+                    
+                    // Masquer tous les contenus d'onglets
+                    const tabContents = document.querySelectorAll('.tab-content');
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Afficher le contenu de l'onglet sélectionné
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Démarrage direct en mode élève (sans mot de passe)
+            document.body.classList.add('student-mode');
+            
+            // Charger les données
+            loadData();
+            
+            // Définir la date d'aujourd'hui comme valeur par défaut
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('evaluationDate').value = today;
+            document.getElementById('taskDeadline').value = today;
+            
+            // Ajouter les écouteurs d'événements
+            document.getElementById('assignTask').addEventListener('click', assignTask);
+            document.getElementById('clearTasks').addEventListener('click', clearTasks);
+            document.getElementById('saveEvaluation').addEventListener('click', saveEvaluation);
+            document.getElementById('uploadFile').addEventListener('click', uploadFile);
+            document.getElementById('saveTaskChanges').addEventListener('click', saveTaskChanges);
+            document.getElementById('deleteTask').addEventListener('click', function() {
+                if (currentEditingTask.studentIndex !== -1 && currentEditingTask.taskIndex !== -1) {
+                    deleteTask(currentEditingTask.studentIndex, currentEditingTask.taskIndex);
+                    closeModal();
+                }
+            });
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            
+            // Configurer les filtres
+            setupFilters();
+            
+            // Configurer la navigation par onglets
+            setupTabs();
+            
+            // Fermer les modals en cliquant en dehors
+            window.addEventListener('click', function(event) {
+                const modal = document.getElementById('taskModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Ouvrir la première section de fichiers par défaut
+            setTimeout(() => {
+                const firstStudentSection = document.querySelector('.student-section');
+                if (firstStudentSection) {
+                    firstStudentSection.querySelector('.student-content').classList.add('active');
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
